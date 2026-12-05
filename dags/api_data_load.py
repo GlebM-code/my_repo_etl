@@ -268,9 +268,35 @@ ON CONFLICT (order_id) DO UPDATE SET
             cur.execute(query)
 
 
+# def load_f_activity(**kwargs):
+#     ds = kwargs['ds']
+#     query = f"""
+# INSERT INTO public.f_activity (activity_id, create_date, customer_id, action_id, quantity)
+# SELECT DISTINCT ON (uniq_id)
+#        uniq_id         AS activity_id,
+#        date_time::date AS create_date,
+#        cus.id          AS customer_id,
+#        ual.action_id,
+#        quantity
+# FROM public.user_activity_log ual
+#          INNER JOIN public.d_customer cus
+#              ON cus.customer_id = ual.customer_id AND '{ds}' BETWEEN cus.start_date AND cus.end_date
+# WHERE ual.date_time::date = '{ds}'
+# ORDER BY uniq_id, date_time DESC
+# ON CONFLICT (activity_id) DO UPDATE SET
+#     create_date = EXCLUDED.create_date,
+#     customer_id = EXCLUDED.customer_id,
+#     action_id   = EXCLUDED.action_id,
+#     quantity    = EXCLUDED.quantity;
+#     """
+#     with psycopg.connect(
+#             **PG_CONNECTION
+#     ) as conn:
+#         with conn.cursor() as cur:
+#             cur.execute(query)
+
 def load_f_activity(**kwargs):
-    ds = kwargs['ds']
-    query = f"""
+    query = """
 INSERT INTO public.f_activity (activity_id, create_date, customer_id, action_id, quantity)
 SELECT DISTINCT ON (uniq_id)
        uniq_id         AS activity_id,
@@ -280,8 +306,8 @@ SELECT DISTINCT ON (uniq_id)
        quantity
 FROM public.user_activity_log ual
          INNER JOIN public.d_customer cus
-             ON cus.customer_id = ual.customer_id AND '{ds}' BETWEEN cus.start_date AND cus.end_date
-WHERE ual.date_time::date = '{ds}'
+             ON cus.customer_id = ual.customer_id AND '{{ds}}' BETWEEN cus.start_date AND cus.end_date
+WHERE ual.date_time::date = '{{ds}}'
 ORDER BY uniq_id, date_time DESC
 ON CONFLICT (activity_id) DO UPDATE SET
     create_date = EXCLUDED.create_date,
@@ -294,6 +320,7 @@ ON CONFLICT (activity_id) DO UPDATE SET
     ) as conn:
         with conn.cursor() as cur:
             cur.execute(query)
+
 
 def load_report():
     query = """
