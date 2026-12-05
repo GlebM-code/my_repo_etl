@@ -76,6 +76,12 @@ with DAG('api_data_load',
          catchup=False,
          schedule_interval='@once',
          max_active_runs=1) as dag:
+    user_order_task = PythonOperator(
+        task_id='user_order_task',
+        python_callable=parse_user_order_log,
+        provide_context=True
+    )
+
 
     user_activity_task = PythonOperator(
         task_id='user_activity_task',
@@ -83,8 +89,7 @@ with DAG('api_data_load',
         provide_context=True
     )
 
-    user_activity_task
-    # user_order_task >> user_activity_task
+    user_order_task >> user_activity_task
 
 # import requests
 # import psycopg
