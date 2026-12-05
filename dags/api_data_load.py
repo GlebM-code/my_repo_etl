@@ -371,8 +371,8 @@ ON CONFLICT (customer_id) DO UPDATE SET
 
 with DAG('api_data_load',
          default_args=default_args,
-         # start_date=datetime(2024, 1, 1),
-         start_date=datetime(2024, 9, 1),
+         start_date=datetime(2024, 1, 1),
+         # start_date=datetime(2024, 9, 1),
          schedule_interval='@daily',
          catchup=True,
          max_active_runs=1) as dag:
