@@ -36,74 +36,161 @@ class UserActivityModel(pydantic.BaseModel):
     customer_id: int
     quantity: int
 
-def execute_query(query_to_execute, value):
-    with psycopg.connect(
-            **PG_CONNECTION
-    ) as conn:
-        with conn.cursor() as cur:
-            cur.execute(query_to_execute, [value])
+class UserOrderModel(pydantic.BaseModel):
+    id: int
+    uniq_id: str
+    date_time: datetime
+    city_id: int
+    city_name: str
+    customer_id: int
+    first_name: str
+    last_name: str
+    item_id: int
+    item_name: str
+    quantity: int
+    payment_amount: int
 
-
-def print_user_order_log():
+def parse_user_order_log():
+    payload = {'limit': '20000000', 'filter': {'date': '2024-09-19'}}
     resp = requests.post(urljoin(API_host, 'user_order_log'), data=json.dumps(payload))
     resp.raise_for_status()
-    print(resp.text)
+    msg = resp.json()
+    for row in msg:
+        respmodel = UserOrderModel(**row)
+        print(*respmodel.model_dump().values())
 
 
-def insert_user_order_log():
-    resp = requests.post(urljoin(API_host, 'user_order_log'), data=json.dumps(payload))
-    resp.raise_for_status()
-    query = """INSERT INTO user_order_log(response)
-    VALUES (%s)"""
-    execute_query(query, resp.text)
-    print(resp.text)
-
-
-def print_user_activity_log():
+def parse_user_activity_log():
+    payload = {'limit': '20000000', 'filter': {'date': '2024-09-19'}}
     resp = requests.post(urljoin(API_host, 'user_activity_log'), data=json.dumps(payload))
     resp.raise_for_status()
-    print(resp.text)
+    msg = resp.json()
+    for row in msg:
+        respmodel = UserActivityModel(**row)
+        print(*respmodel.model_dump().values())
 
-
-def insert_user_activity_log():
-    resp = requests.post(urljoin(API_host, 'user_activity_log'), data=json.dumps(payload))
-    resp.raise_for_status()
-    query = """INSERT INTO public.user_activity_log(response)
-    VALUES (%s)"""
-    execute_query(query, resp.text)
-    print(resp.text)
-
-
-with DAG(
-        dag_id='api_data_load',
-        default_args=default_args,
-        start_date=days_ago(1),
-        max_active_runs=1,
-        catchup=False,
-        schedule_interval='@daily',
-        tags=['API', 'Postgres']
-) as dag:
-    print_order_task = PythonOperator(
-        task_id='print_order_task',
-        python_callable=print_user_order_log
-    )
-
-    user_order_task = PythonOperator(
-        task_id='user_order_task',
-        python_callable=insert_user_order_log
-    )
-
-    print_activity_task = PythonOperator(
-        task_id='print_activity_task',
-        python_callable=print_user_activity_log
-    )
+with DAG('api_data_load',
+         default_args=default_args,
+         start_date=datetime(2024, 1, 1),
+         catchup=False,
+         schedule_interval='@once',
+         max_active_runs=1) as dag:
 
     user_activity_task = PythonOperator(
         task_id='user_activity_task',
-        python_callable=insert_user_activity_log
+        python_callable=parse_user_activity_log,
+        provide_context=True
     )
 
-    user_order_task >> user_activity_task
+    user_activity_task
+    # user_order_task >> user_activity_task
+
+# import requests
+# import psycopg
+# import json
+# import pydantic
+# from datetime import datetime, timedelta
+# from urllib.parse import urljoin
+#
+# from airflow import DAG
+# from airflow.operators.python import PythonOperator
+# from airflow.utils.dates import days_ago
+#
+# default_args = {
+#     'owner': 'airflow',
+#     'concurrency': 1,
+#     'retries': 2,
+#     'retry_delay': timedelta(minutes=5),
+# }
+#
+# API_host = 'https://de-start-sprint-etl-airflow-api.de.education-services.ru'
+# payload = {'limit': '2', 'offset': 1, 'filter': {'date': '2024-09-19'}}
+#
+# PG_CONNECTION = {
+#     'dbname': 'playground_etl_20261204_5a9406f514',
+#     'user': 'de_etl_20261204_5a9406f514',
+#     'host': 'rc1d-lrnjl47orhgcgfb9.mdb.yandexcloud.net',
+#     'password': 'ff38751bac264c43af8bff30cf932ed7',
+#     'port': 6432
+# }
+#
+#
+# class UserActivityModel(pydantic.BaseModel):
+#     id: int
+#     uniq_id: str
+#     date_time: datetime
+#     action_id: int
+#     customer_id: int
+#     quantity: int
+#
+# def execute_query(query_to_execute, value):
+#     with psycopg.connect(
+#             **PG_CONNECTION
+#     ) as conn:
+#         with conn.cursor() as cur:
+#             cur.execute(query_to_execute, [value])
+#
+#
+# def print_user_order_log():
+#     resp = requests.post(urljoin(API_host, 'user_order_log'), data=json.dumps(payload))
+#     resp.raise_for_status()
+#     print(resp.text)
+#
+#
+# def insert_user_order_log():
+#     resp = requests.post(urljoin(API_host, 'user_order_log'), data=json.dumps(payload))
+#     resp.raise_for_status()
+#     query = """INSERT INTO user_order_log(response)
+#     VALUES (%s)"""
+#     execute_query(query, resp.text)
+#     print(resp.text)
+#
+#
+# def print_user_activity_log():
+#     resp = requests.post(urljoin(API_host, 'user_activity_log'), data=json.dumps(payload))
+#     resp.raise_for_status()
+#     print(resp.text)
+#
+#
+# def insert_user_activity_log():
+#     resp = requests.post(urljoin(API_host, 'user_activity_log'), data=json.dumps(payload))
+#     resp.raise_for_status()
+#     query = """INSERT INTO public.user_activity_log(response)
+#     VALUES (%s)"""
+#     execute_query(query, resp.text)
+#     print(resp.text)
+#
+#
+# with DAG(
+#         dag_id='api_data_load',
+#         default_args=default_args,
+#         start_date=days_ago(1),
+#         max_active_runs=1,
+#         catchup=False,
+#         schedule_interval='@daily',
+#         tags=['API', 'Postgres']
+# ) as dag:
+#     print_order_task = PythonOperator(
+#         task_id='print_order_task',
+#         python_callable=print_user_order_log
+#     )
+#
+#     user_order_task = PythonOperator(
+#         task_id='user_order_task',
+#         python_callable=insert_user_order_log
+#     )
+#
+#     print_activity_task = PythonOperator(
+#         task_id='print_activity_task',
+#         python_callable=print_user_activity_log
+#     )
+#
+#     user_activity_task = PythonOperator(
+#         task_id='user_activity_task',
+#         python_callable=insert_user_activity_log
+#     )
+#
+#     user_order_task >> user_activity_task
 
     # print_order_task >> user_order_task >> print_activity_task >> user_activity_task
 
