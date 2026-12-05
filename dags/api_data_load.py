@@ -1,6 +1,7 @@
 import requests
 import psycopg
 import json
+import pydantic
 from datetime import datetime, timedelta
 from urllib.parse import urljoin
 
@@ -25,6 +26,15 @@ PG_CONNECTION = {
     'password': 'ff38751bac264c43af8bff30cf932ed7',
     'port': 6432
 }
+
+
+class UserActivityModel(pydantic.BaseModel):
+    id: int
+    uniq_id: str
+    date_time: datetime
+    action_id: int
+    customer_id: int
+    quantity: int
 
 def execute_query(query_to_execute, value):
     with psycopg.connect(
@@ -96,7 +106,6 @@ with DAG(
     user_order_task >> user_activity_task
 
     # print_order_task >> user_order_task >> print_activity_task >> user_activity_task
-
 
 
 
