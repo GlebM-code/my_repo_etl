@@ -9,11 +9,12 @@ from airflow import DAG
 from airflow.operators.python import PythonOperator
 from airflow.utils.dates import days_ago
 
+
 default_args = {
     'owner': 'airflow',
     'concurrency': 1,
-    'retries': 2,
-    'retry_delay': timedelta(minutes=5),
+    'retries': 3,
+    'retry_delay': timedelta(seconds=10),
 }
 
 API_host = 'https://de-start-sprint-etl-airflow-api.de.education-services.ru'
