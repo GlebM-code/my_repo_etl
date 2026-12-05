@@ -93,7 +93,9 @@ with DAG(
         python_callable=insert_user_activity_log
     )
 
-    print_order_task >> user_order_task >> print_activity_task >> user_activity_task
+    user_order_task >> user_activity_task
+
+    # print_order_task >> user_order_task >> print_activity_task >> user_activity_task
 
 
 
