@@ -295,10 +295,9 @@ ON CONFLICT (activity_id) DO UPDATE SET
         with conn.cursor() as cur:
             cur.execute(query)
 
-
 def load_report():
     query = """
-INSERT INTO public.customer_report (
+INSERT INTO customer_report (
     customer_id,
     first_name,
     last_name,
@@ -319,7 +318,7 @@ WITH
                COUNT(DISTINCT action_id)       AS different_actions,
                COUNT(DISTINCT ual.create_date) AS days_with_actions,
                SUM(ual.quantity)               AS total_actions
-        FROM public.f_activity ual
+        FROM f_activity ual
         GROUP BY customer_id
     ),
     agg_orders AS (
@@ -329,7 +328,7 @@ WITH
                COUNT(DISTINCT city_id)         AS cities_visited,
                COUNT(DISTINCT item_id)         AS different_items_bought,
                SUM(payment_amount)             AS money_spent
-        FROM public.f_order uol
+        FROM f_order uol
         GROUP BY customer_id
     )
 SELECT dc.id,
@@ -346,7 +345,7 @@ SELECT dc.id,
        money_spent
 FROM agg_actions ual
          FULL JOIN agg_orders uol USING (customer_id)
-         INNER JOIN public.d_customer dc
+         INNER JOIN d_customer dc
              ON dc.id = coalesce(uol.customer_id, ual.customer_id)
 ON CONFLICT (customer_id) DO UPDATE SET
     first_name             = EXCLUDED.first_name,
@@ -368,6 +367,78 @@ ON CONFLICT (customer_id) DO UPDATE SET
             cur.execute(query)
 
 
+# def load_report():
+#     query = """
+# INSERT INTO public.customer_report (
+#     customer_id,
+#     first_name,
+#     last_name,
+#     uniq_actions,
+#     different_actions,
+#     days_with_actions,
+#     total_actions,
+#     uniq_orders,
+#     days_with_orders,
+#     cities_visited,
+#     different_items_bought,
+#     money_spent
+# )
+# WITH
+#     agg_actions AS (
+#         SELECT customer_id,
+#                COUNT(DISTINCT ual.activity_id) AS uniq_actions,
+#                COUNT(DISTINCT action_id)       AS different_actions,
+#                COUNT(DISTINCT ual.create_date) AS days_with_actions,
+#                SUM(ual.quantity)               AS total_actions
+#         FROM public.f_activity ual
+#         GROUP BY customer_id
+#     ),
+#     agg_orders AS (
+#         SELECT customer_id,
+#                COUNT(DISTINCT uol.order_id)    AS uniq_orders,
+#                COUNT(DISTINCT uol.create_date) AS days_with_orders,
+#                COUNT(DISTINCT city_id)         AS cities_visited,
+#                COUNT(DISTINCT item_id)         AS different_items_bought,
+#                SUM(payment_amount)             AS money_spent
+#         FROM public.f_order uol
+#         GROUP BY customer_id
+#     )
+# SELECT dc.id,
+#        dc.first_name,
+#        dc.last_name,
+#        uniq_actions,
+#        different_actions,
+#        days_with_actions,
+#        total_actions,
+#        uniq_orders,
+#        days_with_orders,
+#        cities_visited,
+#        different_items_bought,
+#        money_spent
+# FROM agg_actions ual
+#          FULL JOIN agg_orders uol USING (customer_id)
+#          INNER JOIN public.d_customer dc
+#              ON dc.id = coalesce(uol.customer_id, ual.customer_id)
+# ON CONFLICT (customer_id) DO UPDATE SET
+#     first_name             = EXCLUDED.first_name,
+#     last_name              = EXCLUDED.last_name,
+#     uniq_actions           = EXCLUDED.uniq_actions,
+#     different_actions      = EXCLUDED.different_actions,
+#     days_with_actions      = EXCLUDED.days_with_actions,
+#     total_actions          = EXCLUDED.total_actions,
+#     uniq_orders            = EXCLUDED.uniq_orders,
+#     days_with_orders       = EXCLUDED.days_with_orders,
+#     cities_visited         = EXCLUDED.cities_visited,
+#     different_items_bought = EXCLUDED.different_items_bought,
+#     money_spent            = EXCLUDED.money_spent;
+#     """
+#     with psycopg.connect(
+#             **PG_CONNECTION
+#     ) as conn:
+#         with conn.cursor() as cur:
+#             cur.execute(query)
+#
+#
 
 with DAG('api_data_load',
          default_args=default_args,
