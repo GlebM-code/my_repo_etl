@@ -170,13 +170,15 @@ JOIN public.d_item it
     ON it.item_id = uol.item_id AND %(ds)s::date BETWEEN it.start_date AND it.end_date
 WHERE uol.date_time::date = %(ds)s::date
 ORDER BY uniq_id, date_time DESC
-ON CONFLICT (order_id) DO UPDATE SET
+ON CONFLICT (order_id) DO NOTHING;
+/*ON CONFLICT (order_id) DO UPDATE SET
     create_date    = EXCLUDED.create_date,
     customer_id    = EXCLUDED.customer_id,
     city_id        = EXCLUDED.city_id,
     item_id        = EXCLUDED.item_id,
     quantity       = EXCLUDED.quantity,
-    payment_amount = EXCLUDED.payment_amount;
+    payment_amount = EXCLUDED.payment_amount;*/
+    
 """
 
 f_activity_query = """
@@ -192,11 +194,12 @@ INNER JOIN public.d_customer cus
     ON cus.customer_id = ual.customer_id AND %(ds)s::date BETWEEN cus.start_date AND cus.end_date
 WHERE ual.date_time::date = %(ds)s::date
 ORDER BY uniq_id, date_time DESC
-ON CONFLICT (activity_id) DO UPDATE SET
+ON CONFLICT (activity_id) DO NOTHING;
+/*ON CONFLICT (activity_id) DO UPDATE SET
     create_date = EXCLUDED.create_date,
     customer_id = EXCLUDED.customer_id,
     action_id   = EXCLUDED.action_id,
-    quantity    = EXCLUDED.quantity;
+    quantity    = EXCLUDED.quantity;*/
 """
 
 customer_report_query = """
