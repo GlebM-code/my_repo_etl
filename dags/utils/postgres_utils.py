@@ -1,14 +1,61 @@
 import psycopg
 
+from airflow.hooks.base import BaseHook
 
-PG_CONNECTION = {
-    'dbname': 'playground_etl_20261204_5a9406f514',
-    'user': 'de_etl_20261204_5a9406f514',
-    'host': 'rc1d-lrnjl47orhgcgfb9.mdb.yandexcloud.net',
-    'password': 'ff38751bac264c43af8bff30cf932ed7',
-    'port': 6432
-}
 
+def pg_connect():
+    postgres_hook = BaseHook.get_connection('conn_pg')
+    return {'dbname': postgres_hook.schema,
+            'user': postgres_hook.login,
+            'host': postgres_hook.host,
+            'port': postgres_hook.port,
+            'password': postgres_hook.password}
+
+
+def execute_postgres_query(**kwargs):
+    query = kwargs['query']
+    params = kwargs.get('params')
+    ds = kwargs.get('ds')
+    if ds and not params:
+        query = query.replace('{{ ds }}', str(ds)).replace('{{ds}}', str(ds))
+    with psycopg.connect(**pg_connect()) as conn:
+        with conn.cursor() as cur:
+            cur.execute(query, params)
+
+
+# def execute_postgres_query(**kwargs):
+#     query = kwargs['query']
+#     params = kwargs['params']
+#     with psycopg.connect(
+#             **pg_connect()
+#     ) as conn:
+#         with conn.cursor() as cur:
+#             cur.execute(query, params)
+#
+# def execute_postgres_query(**kwargs):
+#     postgres_hook = BaseHook.get_connection('conn_pg')
+#     query = kwargs['query']
+#     params = kwargs['params']
+#     with psycopg.connect(
+#             dbname=postgres_hook.schema,
+#             user=postgres_hook.login,
+#             host=postgres_hook.host,
+#             port=postgres_hook.port,
+#             password=postgres_hook.password
+#     ) as conn:
+#         with conn.cursor() as cur:
+#             cur.execute(query, params)
+
+# import psycopg
+#
+#
+# PG_CONNECTION = {
+#     'dbname': 'playground_etl_20261204_5a9406f514',
+#     'user': 'de_etl_20261204_5a9406f514',
+#     'host': 'rc1d-lrnjl47orhgcgfb9.mdb.yandexcloud.net',
+#     'password': 'ff38751bac264c43af8bff30cf932ed7',
+#     'port': 6432
+# }
 
 
 # def execute_postgres_query(**kwargs):
@@ -18,9 +65,12 @@ PG_CONNECTION = {
 #         with conn.cursor() as cur:
 #             cur.execute(query, params)
 
-def execute_postgres_query(**kwargs):
-    query = kwargs['query']
-    params = {'ds': kwargs.get('ds')} or kwargs.get('params')
-    with psycopg.connect(**PG_CONNECTION, cursor_factory=psycopg.ClientCursor) as conn:
-        with conn.cursor() as cur:
-            cur.execute(query, params if '%(' in query else None)
+# def execute_postgres_query(**kwargs):
+#     query = kwargs['query']
+#     params = {'ds': kwargs.get('ds')} or kwargs.get('params')
+#     with psycopg.connect(**PG_CONNECTION, cursor_factory=psycopg.ClientCursor) as conn:
+#         with conn.cursor() as cur:
+#             cur.execute(query, params if '%(' in query else None)
+
+
+
