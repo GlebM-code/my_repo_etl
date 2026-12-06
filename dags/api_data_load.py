@@ -525,7 +525,7 @@ with DAG('api_data_load',
         task_id='clean_d_item_stg',
         python_callable=execute_postgres_query,
         provide_context=True,
-        op_kwargs={'query': 'TRUNCATE TABLE public.d_item_stg;'},
+        op_kwargs={'query': 'TRUNCATE d_item_stg;'},
     )
 
     d_item_stg = PythonOperator(
