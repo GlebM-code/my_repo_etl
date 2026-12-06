@@ -1,15 +1,9 @@
-import json
 from datetime import datetime, timedelta
-from urllib.parse import urljoin
-import psycopg
-import requests
 from airflow import DAG
 from airflow.operators.python import PythonOperator
 
-from data_models.user_activity_log_model import UserActivityModel
-from data_models.user_order_log_model import UserOrderModel
 from utils.parsing_utils import get_insert_user_order_log, get_insert_user_activity_log
-from utils.postgres_utils import execute_postgres_query
+from my_repo_etl.dags.sql.postgres_utils import execute_postgres_query
 from utils.queries import (
     d_customer_query,
     d_customer_stg_query,
@@ -450,8 +444,8 @@ API_host = 'https://de-start-sprint-etl-airflow-api.de.education-services.ru'
 
 with DAG('api_data_load',
          default_args=default_args,
-         # start_date=datetime(2024, 1, 1),
-         start_date=datetime(2024, 9, 1),
+         start_date=datetime(2024, 1, 1),
+         # start_date=datetime(2024, 9, 1),
          schedule_interval='@daily',
          catchup=True,
          max_active_runs=1) as dag:
