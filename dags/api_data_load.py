@@ -152,10 +152,11 @@ with DAG(
         >> d_item
         >> clean_f_order
         >> f_order
-        >> clean_f_activity
+        # >> clean_f_activity
         >> f_activity
         >> customer_report
     )
+
 
 # from datetime import datetime, timedelta
 #
