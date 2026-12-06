@@ -34,6 +34,27 @@ def get_insert_user_order_log(**kwargs):
                 respmodel = UserOrderModel(**row)
                 cur.execute(query, respmodel.model_dump())
 
+def get_insert_user_activity_log(**kwargs):
+    postgres_hook = BaseHook.get_connection('conn_pg')
+    ds = kwargs['ds']
+    payload = {'limit': '20000000', 'filter': {'date': ds}}
+    resp = requests.post(urljoin(API_host, 'user_activity_log'), data=json.dumps(payload))
+    resp.raise_for_status()
+    data = resp.json()
+    query = """INSERT INTO public.user_activity_log(uniq_id, date_time, action_id, customer_id, quantity)
+    VALUES (%(uniq_id)s, %(date_time)s, %(action_id)s, %(customer_id)s, %(quantity)s);"""
+    with psycopg.connect(
+        dbname=postgres_hook.schema,
+        user=postgres_hook.login,
+        host=postgres_hook.host,
+        port=postgres_hook.port,
+        password=postgres_hook.password,
+    ) as conn:
+        with conn.cursor() as cur:
+            for row in data:
+                respmodel = UserActivityModel(**row)
+                cur.execute(query, respmodel.model_dump())
+
 # def get_insert_user_order_log(**kwargs):
 #     ds = kwargs['ds']
 #     payload = {'limit': '20000000', 'filter': {'date': ds}}
@@ -51,21 +72,21 @@ def get_insert_user_order_log(**kwargs):
 #                 cur.execute(query, respmodel.model_dump())
 
 
-def get_insert_user_activity_log(**kwargs):
-    ds = kwargs['ds']
-    payload = {'limit': '20000000', 'filter': {'date': ds}}
-    resp = requests.post(urljoin(API_host, 'user_activity_log'), data=json.dumps(payload))
-    resp.raise_for_status()
-    data = resp.json()
-    query = """INSERT INTO public.user_activity_log(uniq_id, date_time, action_id, customer_id, quantity)
-    VALUES (%(uniq_id)s, %(date_time)s, %(action_id)s, %(customer_id)s, %(quantity)s);"""
-    with psycopg.connect(
-        **pg_connect()
-    ) as conn:
-        with conn.cursor() as cur:
-            for row in data:
-                respmodel = UserActivityModel(**row)
-                cur.execute(query, respmodel.model_dump())
+# def get_insert_user_activity_log(**kwargs):
+#     ds = kwargs['ds']
+#     payload = {'limit': '20000000', 'filter': {'date': ds}}
+#     resp = requests.post(urljoin(API_host, 'user_activity_log'), data=json.dumps(payload))
+#     resp.raise_for_status()
+#     data = resp.json()
+#     query = """INSERT INTO public.user_activity_log(uniq_id, date_time, action_id, customer_id, quantity)
+#     VALUES (%(uniq_id)s, %(date_time)s, %(action_id)s, %(customer_id)s, %(quantity)s);"""
+#     with psycopg.connect(
+#         **pg_connect()
+#     ) as conn:
+#         with conn.cursor() as cur:
+#             for row in data:
+#                 respmodel = UserActivityModel(**row)
+#                 cur.execute(query, respmodel.model_dump())
 
 
 
