@@ -508,6 +508,13 @@ with DAG('api_data_load',
         op_kwargs={'query': d_city_query}
     )
 
+    clean_d_item_stg = PythonOperator(
+        task_id='clean_d_item_stg',
+        python_callable=execute_postgres_query,
+        provide_context=True,
+        op_kwargs={'query': 'TRUNCATE TABLE public.d_item_stg;'},
+    )
+
     d_item_stg = PythonOperator(
         task_id='d_item_stg',
         python_callable=execute_postgres_query,
@@ -562,7 +569,7 @@ with DAG('api_data_load',
     )
 
     (clean_order_log >> order_log >> clean_activity_log >> activity_log >> d_customer_stg >>
-     d_customer >> d_city_stg >> d_city >> d_item_stg >> d_item >>
+     d_customer >> d_city_stg >> d_city >> clean_d_item_stg >> d_item_stg >> d_item >>
      f_order >> f_activity >> customer_report)
 
 
