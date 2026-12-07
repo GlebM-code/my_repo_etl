@@ -84,7 +84,7 @@ with DAG('api_data_load',
         task_id='delete_from_activity_log_ods',
         conn_id='conn_pg',
         sql="""DELETE FROM ods.user_activity_log
-               WHERE date_time::date='{{ ds }}'"""
+               WHERE date_time::date='{{ds}}'"""
     )
 
     load_activity_log_ods = SQLExecuteQueryOperator(
