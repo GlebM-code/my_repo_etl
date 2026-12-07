@@ -11,7 +11,7 @@ from utils.postgres_utils import (
 
 MIGRATION_FOLDER = 'dags/migrations'
 VERSION_QUERY = """SELECT max(version) FROM meta.table_info;"""
-UPDATE_VERSION_QUERY = """INSERT INTO meta.table_info (version) VALUES (%(version)s);"""
+UPDATE_VERSION_QUERY = """INSERT INTO meta.table_info (version) VALUES (%s)"""
 
 default_args = {
     'owner': 'airflow',
