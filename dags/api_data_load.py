@@ -90,7 +90,7 @@ with DAG('api_data_load',
     load_activity_log_ods = SQLExecuteQueryOperator(
         task_id='load_activity_log_ods',
         conn_id='conn_pg',
-        sql='sql/insert_ods_activity_log.sql'
+        sql='sql/insert_ods_user_activity_log.sql'
     )
 
     clean_d_customer_stg = SQLExecuteQueryOperator(
