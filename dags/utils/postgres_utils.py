@@ -4,7 +4,9 @@ from airflow.hooks.base import BaseHook
 
 
 def pg_connect():
-    postgres_hook = BaseHook.get_connection('conn_pg')
+    # postgres_hook = BaseHook.get_connection('conn_pg')
+    postgres_hook = BaseHook.get_connection('SPRINT_POSTGRES')
+
     return {'dbname': postgres_hook.schema,
             'user': postgres_hook.login,
             'host': postgres_hook.host,
@@ -22,6 +24,23 @@ def execute_postgres_query(**kwargs):
         with conn.cursor() as cur:
             cur.execute(query, params)
 
+
+def execute_postgres_query_with_result(**kwargs):
+    query = kwargs['query']
+    params = kwargs.get('params')
+    with psycopg.connect(
+            **pg_connect()
+    ) as conn:
+        with conn.cursor() as cur:
+            cur.execute(query, params)
+            data = cur.fetchall()
+    return data
+
+
+def get_sql_query_from_file(sql_file):
+    with open(sql_file, 'r') as f:
+        query = f.read()
+    return query
 
 # def execute_postgres_query(**kwargs):
 #     query = kwargs['query']
@@ -71,6 +90,3 @@ def execute_postgres_query(**kwargs):
 #     with psycopg.connect(**PG_CONNECTION, cursor_factory=psycopg.ClientCursor) as conn:
 #         with conn.cursor() as cur:
 #             cur.execute(query, params if '%(' in query else None)
-
-
-
