@@ -1,10 +1,6 @@
 import json
-from urllib.parse import urljoin
 
 import psycopg
-import requests
-from airflow.hooks.base import BaseHook
-from airflow.models import Variable
 from data_models.user_activity_log_model import UserActivityModel
 from data_models.user_order_log_model import UserOrderModel
 from utils.postgres_utils import pg_connect
