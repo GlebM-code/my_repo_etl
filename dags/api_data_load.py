@@ -23,7 +23,7 @@ with DAG('api_data_load',
          max_active_runs=1) as dag:
     clean_order_log = SQLExecuteQueryOperator(
         task_id='clean_order_log',
-        conn_id='→ conn_pg',
+        conn_id='conn_pg',
         sql=""" DELETE FROM raw.user_order_log
                WHERE date_time::date='{{ ds }}'"""
     )
@@ -46,20 +46,20 @@ with DAG('api_data_load',
 
     delete_from_order_log_ods = SQLExecuteQueryOperator(
         task_id='delete_from_order_log_ods',
-        conn_id='→ conn_pg',
+        conn_id='conn_pg',
         sql="""DELETE FROM ods.user_order_log
                WHERE date_time::date='{{ ds }}'"""
     )
 
     load_order_log_ods = SQLExecuteQueryOperator(
         task_id='load_order_log_ods',
-        conn_id='→ conn_pg',
+        conn_id='conn_pg',
         sql='sql/insert_ods_user_order_log.sql'
     )
 
     clean_activity_log = SQLExecuteQueryOperator(
         task_id='clean_activity_log',
-        conn_id='→ conn_pg',
+        conn_id='conn_pg',
         sql=""" DELETE FROM raw.user_activity_log
                  WHERE date_time::date='{{ ds }}'"""
     )
@@ -82,100 +82,100 @@ with DAG('api_data_load',
 
     delete_from_activity_log_ods = SQLExecuteQueryOperator(
         task_id='delete_from_activity_log_ods',
-        conn_id='→ conn_pg',
+        conn_id='conn_pg',
         sql="""DELETE FROM ods.user_activity_log
                WHERE date_time::date='{{ ds }}'"""
     )
 
     load_activity_log_ods = SQLExecuteQueryOperator(
         task_id='load_activity_log_ods',
-        conn_id='→ conn_pg',
+        conn_id='conn_pg',
         sql='sql/insert_ods_activity_log.sql'
     )
 
     clean_d_customer_stg = SQLExecuteQueryOperator(
         task_id='clean_d_customer_stg',
-        conn_id='→ conn_pg',
+        conn_id='conn_pg',
         sql="TRUNCATE stg.d_customer"
     )
 
     d_customer_stg = SQLExecuteQueryOperator(
         task_id='d_customer_stg',
-        conn_id='→ conn_pg',
+        conn_id='conn_pg',
         sql="sql/insert_d_customer_stg.sql"
     )
 
     d_customer = SQLExecuteQueryOperator(
         task_id='load_d_customer',
-        conn_id='→ conn_pg',
+        conn_id='conn_pg',
         sql="sql/insert_d_customer.sql"
     )
 
     clean_d_city_stg = SQLExecuteQueryOperator(
         task_id='clean_d_city_stg',
-        conn_id='→ conn_pg',
+        conn_id='conn_pg',
         sql="TRUNCATE stg.d_city"
     )
 
     d_city_stg = SQLExecuteQueryOperator(
         task_id='d_city_stg',
-        conn_id='→ conn_pg',
+        conn_id='conn_pg',
         sql="sql/insert_d_city_stg.sql"
     )
 
     d_city = SQLExecuteQueryOperator(
         task_id='load_d_city',
-        conn_id='→ conn_pg',
+        conn_id='conn_pg',
         sql="sql/insert_d_city.sql"
     )
 
     clean_d_item_stg = SQLExecuteQueryOperator(
         task_id='clean_d_item_stg',
-        conn_id='→ conn_pg',
+        conn_id='conn_pg',
         sql="TRUNCATE stg.d_item"
     )
 
     d_item_stg = SQLExecuteQueryOperator(
         task_id='d_item_stg',
-        conn_id='→ conn_pg',
+        conn_id='conn_pg',
         sql="sql/insert_d_item_stg.sql"
     )
 
     d_item = SQLExecuteQueryOperator(
         task_id='load_d_item',
-        conn_id='→ conn_pg',
+        conn_id='conn_pg',
         sql="sql/insert_d_item.sql"
     )
 
     clean_f_order = SQLExecuteQueryOperator(
         task_id='clean_f_order',
-        conn_id='→ conn_pg',
+        conn_id='conn_pg',
         sql="""DELETE FROM cdm.f_order
                WHERE create_date::date='{{ ds }}'"""
     )
 
     f_order = SQLExecuteQueryOperator(
         task_id='load_f_order',
-        conn_id='→ conn_pg',
+        conn_id='conn_pg',
         sql='sql/insert_f_order.sql'
     )
 
     clean_f_activity = SQLExecuteQueryOperator(
         task_id='clean_f_activity',
-        conn_id='→ conn_pg',
+        conn_id='conn_pg',
         sql="""DELETE FROM cdm.f_activity
                WHERE create_date::date='{{ ds }}'"""
     )
 
     f_activity = SQLExecuteQueryOperator(
         task_id='load_f_activity',
-        conn_id='→ conn_pg',
+        conn_id='conn_pg',
         sql='sql/insert_f_activity.sql'
     )
 
     customer_report = SQLExecuteQueryOperator(
         task_id='load_customer_report',
-        conn_id='→ conn_pg',
+        conn_id='conn_pg',
         sql='sql/insert_customer_report.sql'
     )
 
