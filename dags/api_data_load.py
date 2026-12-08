@@ -5,27 +5,48 @@ from airflow import DAG
 from airflow.operators.python import PythonOperator
 from airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator
 from airflow.providers.http.operators.http import HttpOperator
+from airflow.providers.http.sensors.http import HttpSensor
 from data_models.dag_default_args import default_args
 from utils.parsing_utils import (get_insert_user_activity_log,
                                  get_insert_user_order_log)
+from data_models.api_pipeline_config import pipeline_config
+
+
+def response_check(response):
+    response = json.loads(response.text)
+    return response['status'] == 'OK'
+
 
 with DAG('api_data_load',
          default_args=default_args,
-         start_date=datetime(2024, 1, 1),
+         # start_date=datetime(2024, 1, 1),
+         start_date=datetime(2024, 9, 1),
          schedule_interval='@daily',
          tags=['API', 'Postgres'],
          catchup=True,
          max_active_runs=1) as dag:
+    check_api = HttpSensor(
+        task_id='check_api',
+        http_conn_id=pipeline_config['api_connection'],
+        endpoint='healthcheck',
+        method='GET',
+        headers={'Content-Type': 'application/json'},
+        response_check=response_check,
+        poke_interval=60 * 3,
+        timeout=60 * 24,
+        mode='reschedule'
+    )
+
     clean_order_log = SQLExecuteQueryOperator(
         task_id='clean_order_log',
-        conn_id='conn_pg',
+        conn_id=pipeline_config['ви_connection'],
         sql="""DELETE FROM raw.user_order_log
                WHERE date_time::date='{{ ds }}'"""
     )
 
     order_log_query = HttpOperator(
         task_id='order_log_query',
-        http_conn_id='api_conn',
+        http_conn_id=pipeline_config['api_connection'],
         endpoint='user_order_log',
         method='POST',
         data=json.dumps({'limit': '20000000', 'filter': {'date': '{{ ds }}'}}),
@@ -41,27 +62,27 @@ with DAG('api_data_load',
 
     delete_from_order_log_ods = SQLExecuteQueryOperator(
         task_id='delete_from_order_log_ods',
-        conn_id='conn_pg',
+        conn_id=pipeline_config['ви_connection'],
         sql="""DELETE FROM ods.user_order_log
                WHERE date_time::date='{{ ds }}'"""
     )
 
     load_order_log_ods = SQLExecuteQueryOperator(
         task_id='load_order_log_ods',
-        conn_id='conn_pg',
+        conn_id=pipeline_config['ви_connection'],
         sql='sql/insert_ods_user_order_log.sql'
     )
 
     clean_activity_log = SQLExecuteQueryOperator(
         task_id='clean_activity_log',
-        conn_id='conn_pg',
+        conn_id=pipeline_config['ви_connection'],
         sql="""DELETE FROM raw.user_activity_log
                WHERE date_time::date='{{ ds }}'"""
     )
 
     activity_log_query = HttpOperator(
         task_id='activity_log_query',
-        http_conn_id='api_conn',
+        http_conn_id=pipeline_config['api_connection'],
         endpoint='user_activity_log',
         method='POST',
         data=json.dumps({'limit': '20000000', 'filter': {'date': '{{ ds }}'}}),
@@ -77,14 +98,14 @@ with DAG('api_data_load',
 
     delete_from_activity_log_ods = SQLExecuteQueryOperator(
         task_id='delete_from_activity_log_ods',
-        conn_id='conn_pg',
+        conn_id=pipeline_config['ви_connection'],
         sql="""DELETE FROM ods.user_activity_log
                WHERE date_time::date='{{ ds }}'"""
     )
 
     load_activity_log_ods = SQLExecuteQueryOperator(
         task_id='load_activity_log_ods',
-        conn_id='conn_pg',
+        conn_id=pipeline_config['ви_connection'],
         sql='sql/insert_ods_user_activity_log.sql'
     )
 
@@ -845,8 +866,6 @@ with DAG('api_data_load',
 #        clean_f_order >> f_order >> f_activity >> customer_report)
 
 
-
-
 ##############################################################################
 #  Импорты и константы
 ##############################################################################
@@ -1262,14 +1281,13 @@ with DAG('api_data_load',
 ##############################################################################
 
 
-    # (clean_order_log >> order_log >> clean_activity_log >> activity_log >>
-    #  clean_d_customer_stg >> d_customer_stg >> d_customer >>
-    #  clean_d_city_stg >> d_city_stg >> d_city >>
-    #  clean_d_item_stg >> d_item_stg >> d_item >>
-    #  clean_f_order >> f_order >>
-    #  clean_f_activity >> f_activity >>
-    #  customer_report)
-
+# (clean_order_log >> order_log >> clean_activity_log >> activity_log >>
+#  clean_d_customer_stg >> d_customer_stg >> d_customer >>
+#  clean_d_city_stg >> d_city_stg >> d_city >>
+#  clean_d_item_stg >> d_item_stg >> d_item >>
+#  clean_f_order >> f_order >>
+#  clean_f_activity >> f_activity >>
+#  customer_report)
 
 
 # with DAG('api_data_load',

@@ -2,16 +2,26 @@ import psycopg
 
 from airflow.hooks.base import BaseHook
 
+from my_repo_etl.dags.data_models.api_pipeline_config import pipeline_config
+
 
 def pg_connect():
-    # postgres_hook = BaseHook.get_connection('conn_pg')
-    postgres_hook = BaseHook.get_connection('SPRINT_POSTGRES')
-
+    postgres_hook = BaseHook.get_connection(pipeline_config['db_connection'])
     return {'dbname': postgres_hook.schema,
             'user': postgres_hook.login,
             'host': postgres_hook.host,
             'port': postgres_hook.port,
             'password': postgres_hook.password}
+
+# def pg_connect():
+#     # postgres_hook = BaseHook.get_connection('conn_pg')
+#     postgres_hook = BaseHook.get_connection('SPRINT_POSTGRES')
+#
+#     return {'dbname': postgres_hook.schema,
+#             'user': postgres_hook.login,
+#             'host': postgres_hook.host,
+#             'port': postgres_hook.port,
+#             'password': postgres_hook.password}
 
 
 def execute_postgres_query(**kwargs):
@@ -36,6 +46,15 @@ def execute_postgres_query_with_result(**kwargs):
             data = cur.fetchall()
     return data
 
+def execute_postgres_query_batch(**kwargs):
+    queries_list = kwargs['queries_list']
+    params_list = kwargs.get('params_list')
+    with psycopg.connect(
+            **pg_connect()
+    ) as conn:
+        with conn.cursor() as cur:
+            for query, params in zip(queries_list, params_list):
+                cur.execute(query, params)
 
 def get_sql_query_from_file(sql_file):
     with open(sql_file, 'r') as f:
