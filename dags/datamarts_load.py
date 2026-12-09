@@ -4,7 +4,8 @@ from airflow.operators.empty import EmptyOperator
 from airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator
 from airflow.sensors.external_task import ExternalTaskSensor
 from data_models.dag_default_args import default_args
-from datasets.datasets import activity_log_dataset, order_log_dataset
+from datasets.datasets import (activity_log_dataset,customer_dataset, order_log_dataset,)
+
 
 with DAG('datamarts_load',
          default_args=default_args,
@@ -100,7 +101,8 @@ with DAG('datamarts_load',
     d_customer = SQLExecuteQueryOperator(
         task_id='load_d_customer',
         conn_id='conn_pg',
-        sql="sql/insert_d_customer.sql"
+        sql="sql/insert_d_customer.sql",
+        outlets=customer_dataset
     )
 
     clean_d_city_stg = SQLExecuteQueryOperator(
