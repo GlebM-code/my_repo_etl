@@ -10,8 +10,8 @@ from datasets.datasets import (activity_log_dataset, customer_dataset,
 with DAG('load_customer_report_dag',
          default_args=default_args,
          start_date=datetime(2024, 9, 1),
-         # schedule_interval='',
-         schedule=[activity_log_dataset, customer_dataset, order_log_dataset],
+         schedule_interval=[activity_log_dataset, customer_dataset, order_log_dataset],
+         # schedule=[activity_log_dataset, customer_dataset, order_log_dataset],
          max_active_runs=1) as dag:
     start_task = DummyOperator(task_id='start_task')
     end_task = DummyOperator(task_id='end_task')
