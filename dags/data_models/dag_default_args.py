@@ -5,4 +5,5 @@ default_args = {
     'concurrency': 1,
     'retries': 3,
     'retry_delay': timedelta(seconds=10),
+    'pool': 'postgres_pool',
 }
