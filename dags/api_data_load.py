@@ -113,10 +113,12 @@ with DAG('api_data_load',
         sql='sql/insert_ods_user_activity_log.sql'
     )
 
-    (clean_order_log >> order_log_query >> order_log >>
-     delete_from_order_log_ods >> load_order_log_ods >>
-     clean_activity_log >> activity_log_query >> activity_log >>
-     delete_from_activity_log_ods >> load_activity_log_ods)
+    # (clean_order_log >> order_log_query >> order_log >>
+    #  delete_from_order_log_ods >> load_order_log_ods >>
+    #  clean_activity_log >> activity_log_query >> activity_log >>
+    #  delete_from_activity_log_ods >> load_activity_log_ods)
+
+    check_api >> clean_order_log >> order_log_query >> order_log >> clean_activity_log >> activity_log_query >> activity_log
 
 # import json
 # from datetime import datetime, timedelta
