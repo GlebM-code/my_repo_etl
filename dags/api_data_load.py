@@ -2,6 +2,7 @@ import json
 from datetime import datetime
 
 from airflow import DAG
+from airflow.models import Variable
 from airflow.operators.python import PythonOperator
 from airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator
 from airflow.providers.http.operators.http import HttpOperator
@@ -34,12 +35,13 @@ with DAG('api_data_load',
         response_check=response_check,
         poke_interval=60 * 3,
         timeout=60 * 24,
-        mode='reschedule'
+        mode='reschedule',
+        pools='API_pool'
     )
 
     clean_order_log = SQLExecuteQueryOperator(
         task_id='clean_order_log',
-        conn_id=pipeline_config['ви_connection'],
+        conn_id=pipeline_config['db_connection'],
         sql="""DELETE FROM raw.user_order_log
                WHERE date_time::date='{{ ds }}'"""
     )
@@ -51,7 +53,8 @@ with DAG('api_data_load',
         method='POST',
         data=json.dumps({'limit': '20000000', 'filter': {'date': '{{ ds }}'}}),
         headers={'Content-Type': 'application/json'},
-        log_response=True
+        log_response=True,
+        pools='API_pool'
     )
 
     order_log = PythonOperator(
@@ -62,20 +65,20 @@ with DAG('api_data_load',
 
     delete_from_order_log_ods = SQLExecuteQueryOperator(
         task_id='delete_from_order_log_ods',
-        conn_id=pipeline_config['ви_connection'],
+        conn_id=pipeline_config['db_connection'],
         sql="""DELETE FROM ods.user_order_log
                WHERE date_time::date='{{ ds }}'"""
     )
 
     load_order_log_ods = SQLExecuteQueryOperator(
         task_id='load_order_log_ods',
-        conn_id=pipeline_config['ви_connection'],
+        conn_id=pipeline_config['db_connection'],
         sql='sql/insert_ods_user_order_log.sql'
     )
 
     clean_activity_log = SQLExecuteQueryOperator(
         task_id='clean_activity_log',
-        conn_id=pipeline_config['ви_connection'],
+        conn_id=pipeline_config['db_connection'],
         sql="""DELETE FROM raw.user_activity_log
                WHERE date_time::date='{{ ds }}'"""
     )
@@ -87,7 +90,8 @@ with DAG('api_data_load',
         method='POST',
         data=json.dumps({'limit': '20000000', 'filter': {'date': '{{ ds }}'}}),
         headers={'Content-Type': 'application/json'},
-        log_response=True
+        log_response=True,
+        pools='API_pool'
     )
 
     activity_log = PythonOperator(
@@ -98,14 +102,14 @@ with DAG('api_data_load',
 
     delete_from_activity_log_ods = SQLExecuteQueryOperator(
         task_id='delete_from_activity_log_ods',
-        conn_id=pipeline_config['ви_connection'],
+        conn_id=pipeline_config['db_connection'],
         sql="""DELETE FROM ods.user_activity_log
                WHERE date_time::date='{{ ds }}'"""
     )
 
     load_activity_log_ods = SQLExecuteQueryOperator(
         task_id='load_activity_log_ods',
-        conn_id=pipeline_config['ви_connection'],
+        conn_id=pipeline_config['db_connection'],
         sql='sql/insert_ods_user_activity_log.sql'
     )
 
