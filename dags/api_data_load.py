@@ -36,7 +36,7 @@ with DAG('api_data_load',
         poke_interval=60 * 3,
         timeout=60 * 24,
         mode='reschedule',
-        pools='API_pool'
+        pool='API_pool'
     )
 
     clean_order_log = SQLExecuteQueryOperator(
@@ -54,7 +54,7 @@ with DAG('api_data_load',
         data=json.dumps({'limit': '20000000', 'filter': {'date': '{{ ds }}'}}),
         headers={'Content-Type': 'application/json'},
         log_response=True,
-        pools='API_pool'
+        pool='API_pool'
     )
 
     order_log = PythonOperator(
@@ -91,7 +91,7 @@ with DAG('api_data_load',
         data=json.dumps({'limit': '20000000', 'filter': {'date': '{{ ds }}'}}),
         headers={'Content-Type': 'application/json'},
         log_response=True,
-        pools='API_pool'
+        pool='API_pool'
     )
 
     activity_log = PythonOperator(
