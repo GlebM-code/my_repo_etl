@@ -1,11 +1,10 @@
-
 from datetime import datetime
 from airflow import DAG
 from airflow.operators.empty import EmptyOperator
 from airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator
 from airflow.sensors.external_task import ExternalTaskSensor
 from data_models.dag_default_args import default_args
-
+from datasets.datasets import activity_log_dataset, order_log_dataset
 
 with DAG('datamarts_load',
          default_args=default_args,
@@ -38,7 +37,6 @@ with DAG('datamarts_load',
         poke_interval=60 * 5,
         mode='reschedule',
     )
-
 
     delete_from_order_log_ods = SQLExecuteQueryOperator(
         task_id='delete_from_order_log_ods',
@@ -73,7 +71,6 @@ with DAG('datamarts_load',
         poke_interval=60 * 5,
         mode='reschedule',
     )
-
 
     delete_from_activity_log_ods = SQLExecuteQueryOperator(
         task_id='delete_from_activity_log_ods',
@@ -152,7 +149,8 @@ with DAG('datamarts_load',
     f_order = SQLExecuteQueryOperator(
         task_id='load_f_order',
         conn_id='conn_pg',
-        sql='sql/insert_f_order.sql'
+        sql='sql/insert_f_order.sql',
+        outlets=[order_log_dataset]
     )
 
     clean_f_activity = SQLExecuteQueryOperator(
@@ -165,7 +163,8 @@ with DAG('datamarts_load',
     f_activity = SQLExecuteQueryOperator(
         task_id='load_f_activity',
         conn_id='conn_pg',
-        sql='sql/insert_f_activity.sql'
+        sql='sql/insert_f_activity.sql',
+        outlets=[activity_log_dataset]
     )
 
     customer_report = SQLExecuteQueryOperator(
@@ -182,8 +181,6 @@ with DAG('datamarts_load',
     end_dim_load >> clean_f_order >> f_order >> customer_report
     end_dim_load >> clean_f_activity >> f_activity >> customer_report
     customer_report >> end_task
-
-    
 
 # from datetime import datetime, timedelta
 #
