@@ -1,10 +1,11 @@
-from datetime import datetime, timedelta
 
+from datetime import datetime
 from airflow import DAG
 from airflow.operators.empty import EmptyOperator
 from airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator
-from airflow.providers.common.sql.sensors.sql import SqlSensor
+from airflow.sensors.external_task import ExternalTaskSensor
 from data_models.dag_default_args import default_args
+
 
 with DAG('datamarts_load',
          default_args=default_args,
@@ -18,17 +19,26 @@ with DAG('datamarts_load',
     end_dim_load = EmptyOperator(task_id='end_dim_load')
     end_task = EmptyOperator(task_id='end_task')
 
-    check_raw_order_log = SqlSensor(
-        task_id='check_raw_order_log',
-        conn_id='conn_pg',
-        sql="""SELECT 1 FROM raw.user_order_log
-                WHERE date_time::date = %(date_time)s
-                 LIMIT 1""",
-        parameters={'date_time': '{{ ds }}'},
-        poke_interval=timedelta(minutes=1),
-        timeout=timedelta(minutes=5),
-        mode='reschedule'
+    # check_raw_order_log = SqlSensor(
+    #     task_id='check_raw_order_log',
+    #     conn_id='conn_pg',
+    #     sql="""SELECT 1 FROM raw.user_order_log
+    #             WHERE date_time::date = %(date_time)s
+    #              LIMIT 1""",
+    #     parameters={'date_time': '{{ ds }}'},
+    #     poke_interval=timedelta(minutes=1),
+    #     timeout=timedelta(minutes=5),
+    #     mode='reschedule'
+    # )
+    check_raw_order_log = ExternalTaskSensor(
+        task_id='ext_check_raw_order_log',
+        external_dag_id='api_data_load',
+        external_task_id='order_log',
+        timeout=60 * 60 * 10,
+        poke_interval=60 * 5,
+        mode='reschedule',
     )
+
 
     delete_from_order_log_ods = SQLExecuteQueryOperator(
         task_id='delete_from_order_log_ods',
@@ -43,17 +53,27 @@ with DAG('datamarts_load',
         sql='sql/insert_ods_user_order_log.sql'
     )
 
-    check_raw_activity_log = SqlSensor(
-        task_id='check_raw_activity_log',
-        conn_id='conn_pg',
-        sql="""SELECT 1 FROM raw.user_activity_log
-                WHERE date_time::date = %(date_time)s
-                 LIMIT 1""",
-        parameters={'date_time': '{{ ds }}'},
-        poke_interval=timedelta(minutes=1),
-        timeout=timedelta(minutes=5),
-        mode='reschedule'
+    # check_raw_activity_log = SqlSensor(
+    #     task_id='check_raw_activity_log',
+    #     conn_id='conn_pg',
+    #     sql="""SELECT 1 FROM raw.user_activity_log
+    #             WHERE date_time::date = %(date_time)s
+    #              LIMIT 1""",
+    #     parameters={'date_time': '{{ ds }}'},
+    #     poke_interval=timedelta(minutes=1),
+    #     timeout=timedelta(minutes=5),
+    #     mode='reschedule'
+    # )
+
+    check_raw_activity_log = ExternalTaskSensor(
+        task_id='ext_check_raw_activity_log',
+        external_dag_id='api_data_load',
+        external_task_id='activity_log',
+        timeout=60 * 60 * 10,
+        poke_interval=60 * 5,
+        mode='reschedule',
     )
+
 
     delete_from_activity_log_ods = SQLExecuteQueryOperator(
         task_id='delete_from_activity_log_ods',

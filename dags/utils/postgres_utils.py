@@ -2,7 +2,7 @@ import psycopg
 
 from airflow.hooks.base import BaseHook
 
-from my_repo_etl.dags.data_models.api_pipeline_config import pipeline_config
+from data_models.api_pipeline_config import pipeline_config
 
 
 def pg_connect():
