@@ -46,7 +46,7 @@ class TestPostgresScript:
 
     def test_dedup_orders(self, test_repo):
         test_query_1 = """
-        SELECT count(1) FROM ods.user_order_log
+        SELECT count(*) FROM ods.user_order_log
         WHERE uniq_id = '4ed55d5f4d8d0a65fcbb5a6209b0f3c5'
         """
         res = test_repo.execute_postgres_query_with_result(query=test_query_1)
@@ -55,7 +55,7 @@ class TestPostgresScript:
 
     def test_dedup_activity(self, test_repo):
         test_query_2 = """
-        SELECT count(1) FROM ods.user_activity_log
+        SELECT count(*) FROM ods.user_activity_log
         WHERE uniq_id = '3fad646208167a268255b5b16e38b9ba'
         """
         res = test_repo.execute_postgres_query_with_result(query=test_query_2)
