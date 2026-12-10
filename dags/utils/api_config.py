@@ -1,12 +1,10 @@
 import json
 
-import psycopg
 from data_models.user_activity_log_model import UserActivityModel
 from data_models.user_order_log_model import UserOrderModel
-from repository.shop_api_postgres_repository import ShopAPIPostgresRepository
-from my_repo_etl.previous_modules.postgres_utils import pg_connect
 
-# API_host = Variable.get('API_host')
+
+# from repository.shop_api_postgres_repository import ShopAPIPostgresRepository
 
 
 def get_order_log(**kwargs):
@@ -23,6 +21,7 @@ def get_activity_log(**kwargs):
 
 def get_insert_user_order_log(repo=None, **kwargs):
     if repo is None:
+        from repository.shop_api_postgres_repository import ShopAPIPostgresRepository
         repo = ShopAPIPostgresRepository()
     raw_data = get_order_log(**kwargs)
     data = json.loads(raw_data)
@@ -32,12 +31,30 @@ def get_insert_user_order_log(repo=None, **kwargs):
 
 def get_insert_user_activity_log(repo=None, **kwargs):
     if repo is None:
+        from repository.shop_api_postgres_repository import ShopAPIPostgresRepository
         repo = ShopAPIPostgresRepository()
     raw_data = get_activity_log(**kwargs)
     data = json.loads(raw_data)
     activity_logs = [UserActivityModel(**row) for row in data]
     repo.save_activity_logs(activity_logs)
 
+# def get_insert_user_order_log(repo=None, **kwargs):
+#     if repo is None:
+#         repo = ShopAPIPostgresRepository()
+#     raw_data = get_order_log(**kwargs)
+#     data = json.loads(raw_data)
+#     order_logs = [UserOrderModel(**row) for row in data]
+#     repo.save_order_logs(order_logs)
+#
+#
+# def get_insert_user_activity_log(repo=None, **kwargs):
+#     if repo is None:
+#         repo = ShopAPIPostgresRepository()
+#     raw_data = get_activity_log(**kwargs)
+#     data = json.loads(raw_data)
+#     activity_logs = [UserActivityModel(**row) for row in data]
+#     repo.save_activity_logs(activity_logs)
+#
 
 # import json
 # from urllib.parse import urljoin
