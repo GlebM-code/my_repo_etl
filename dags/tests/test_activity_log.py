@@ -5,7 +5,7 @@ from utils.api_config import get_insert_user_activity_log
 
 
 class TestActivityLog:
-    def test_insert_user_activity_log(self, mocker):
+    def test_insert_activity_log(self, mocker):
         mock_get = mocker.patch('utils.api_config.get_activity_log')
         mock_get.return_value = """[{"id":1,
                         "uniq_id":"4149ac3e97de5958678cef7aedc3caf0",
