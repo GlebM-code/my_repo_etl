@@ -13,6 +13,12 @@ from tests.fakes.ShopApiTestRepository import ShopAPITestPostgresRepository
 #     repo.execute_postgres_query(query=f"DROP DATABASE {repo.dbid};", params=[])
 
 
+# @pytest.fixture(scope='class')
+# def test_date():
+#     return '2024-09-01'
+
+
 @pytest.fixture(scope='class')
 def test_date():
-    return '2024-09-01'
+    test_date = '2024-09-01'
+    return test_date
