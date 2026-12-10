@@ -1,5 +1,6 @@
+from typing import Optional
 import psycopg
-from airflow.hooks.base import BaseHook
+# from airflow.hooks.base import BaseHook
 from data_models.api_pipeline_config import pipeline_config
 from data_models.user_activity_log_model import UserActivityModel
 from data_models.user_order_log_model import UserOrderModel
@@ -8,6 +9,7 @@ from repository.shop_api_psycopg_repository import ShopAPIRepository
 
 class ShopAPIPostgresRepository(ShopAPIRepository):
     def __init__(self, af_conn: Optional[str] = pipeline_config['db_connection']):
+        from airflow.hooks.base import BaseHook
         self.postgres_hook = BaseHook.get_connection(af_conn)
         self.conn_info = {
             'user': self.postgres_hook.login,
@@ -98,6 +100,14 @@ class ShopAPIPostgresRepository(ShopAPIRepository):
             with conn.cursor() as cur:
                 for query, params in zip(queries_list, params_list):
                     cur.execute(query, params)
+
+    def get_db_version(self):
+        data = self.execute_postgres_query_with_result(query='SELECT max(version) FROM meta.table_info')
+        print(data[0][0])
+        return data[0][0]
+
+
+
 
 
 # import psycopg
