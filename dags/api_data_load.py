@@ -8,8 +8,8 @@ from airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator
 from airflow.providers.http.operators.http import HttpOperator
 from airflow.providers.http.sensors.http import HttpSensor
 from data_models.dag_default_args import default_args
-from utils.parsing_utils import (get_insert_user_activity_log,
-                                 get_insert_user_order_log)
+from utils.api_config import (get_insert_user_activity_log,
+                              get_insert_user_order_log)
 from data_models.api_pipeline_config import pipeline_config
 
 
