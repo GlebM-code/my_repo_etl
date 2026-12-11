@@ -172,15 +172,48 @@ class TestPostgresDimCustomer:
         assert res[1][1] == '9999-12-31'
 
 #
+# @pytest.fixture(scope='class')
+# def prepare_data_for_report(test_repo, test_date):
+#     prepare_data(
+#         test_repo,
+#         scripts=['d_customer_3.sql', 'd_item.sql', 'd_city.sql', 'f_activity.sql', 'f_order.sql', 'customer_report.sql']
+#     )
+#     query_templ = get_sql_query_from_file('sql/insert_customer_report.sql')
+#     query = Template(query_templ).render(ds=test_date)
+#     test_repo.execute_postgres_query(query=query, params=[])
+
 @pytest.fixture(scope='class')
 def prepare_data_for_report(test_repo, test_date):
     prepare_data(
         test_repo,
         scripts=['d_customer_3.sql', 'd_item.sql', 'd_city.sql', 'f_activity.sql', 'f_order.sql', 'customer_report.sql']
     )
-    query_templ = get_sql_query_from_file('sql/insert_customer_report.sql')
-    query = Template(query_templ).render(ds=test_date)
+    query = get_sql_query_from_file('sql/insert_customer_report.sql')
     test_repo.execute_postgres_query(query=query, params=[])
+
+
+
+# @pytest.mark.usefixtures('prepare_data_for_report')
+# class TestPostgresScriptCustomerReport:
+#
+#     def test_customer_report(self, test_repo):
+#         test_query_1 = """
+#         SELECT count(1)
+#         FROM rep.customer_report
+#         """
+#         res = test_repo.execute_postgres_query_with_result(query=test_query_1)
+#
+#         assert res[0][0] == 3
+#
+#         test_query_2 = """
+#         SELECT first_name, money_spent, uniq_actions FROM rep.customer_report
+#         WHERE customer_id = 4
+#         """
+#         res = test_repo.execute_postgres_query_with_result(query=test_query_2)
+#
+#         assert res[0][0] == 'неизвестно'
+#         assert res[0][1] is None
+#         assert res[0][2] == 1
 
 
 @pytest.mark.usefixtures('prepare_data_for_report')
@@ -197,13 +230,23 @@ class TestPostgresScriptCustomerReport:
 
         test_query_2 = """
         SELECT first_name, money_spent, uniq_actions FROM rep.customer_report
-        WHERE customer_id = 4
+        WHERE customer_id = 3
         """
         res = test_repo.execute_postgres_query_with_result(query=test_query_2)
 
         assert res[0][0] == 'неизвестно'
-        assert res[0][1] is None
+        assert res[0][1] == None
         assert res[0][2] == 1
+
+        test_query_3 = """
+        SELECT first_name, money_spent, uniq_actions FROM rep.customer_report
+        WHERE customer_id = 2
+        """
+        res = test_repo.execute_postgres_query_with_result(query=test_query_3)
+
+        assert res[0][0] == 'Константин'
+        assert res[0][1] == 2000
+        assert res[0][2] == None
 
 
 # import pytest
