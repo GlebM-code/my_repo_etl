@@ -1,3 +1,4 @@
+TRUNCATE TABLE rep.customer_report;
 INSERT INTO rep.customer_report(customer_id ,first_name, last_name, uniq_actions, different_actions,
                             days_with_actions,
                             total_actions, uniq_orders, days_with_orders,

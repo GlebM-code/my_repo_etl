@@ -1,0 +1,13 @@
+TRUNCATE TABLE rep.customer_report;
+--CREATE SCHEMA IF NOT EXISTS rep;
+--CREATE TABLE IF NOT EXISTS rep.customer_report (
+--    customer_id BIGINT,
+--    first_name VARCHAR(100),
+--    last_name VARCHAR(100),
+--    money_spent BIGINT,
+--    uniq_actions BIGINT
+--);
+--
+--INSERT INTO rep.customer_report(customer_id, first_name, last_name, money_spent, uniq_actions)
+--VALUES
+--(1, 'Иван', 'Иванов', 500, 0);
