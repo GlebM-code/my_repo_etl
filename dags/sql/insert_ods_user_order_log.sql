@@ -13,5 +13,5 @@ SELECT max(id),
        max(quantity),
        max(payment_amount)
 FROM raw.user_order_log uol
-WHERE date_time = '{{ ds }}'
+WHERE date_time::date = '{{ ds }}'
 GROUP BY uniq_id

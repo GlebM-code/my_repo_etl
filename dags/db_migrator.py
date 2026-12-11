@@ -52,8 +52,8 @@ def run_migration(**kwargs):
             print('done')
 
 
-def get_sql_query_from_file(sql_file):
-    with open(sql_file, 'r') as f:
+def get_sql_query_from_file(file_path):
+    with open(file_path, 'r', encoding='utf-8') as f:
         query = f.read()
     return query
 

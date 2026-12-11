@@ -73,12 +73,25 @@ class ShopAPIPostgresRepository(ShopAPIRepository):
 
     def execute_postgres_query(self, **kwargs):
         query = kwargs['query']
-        params = kwargs['params']
+        params = kwargs.get('params')
         with psycopg.connect(
-                **self.conn_info
+            **self.conn_info
         ) as conn:
             with conn.cursor() as cur:
-                cur.execute(query, params)
+                if params:
+                    cur.execute(query, params)
+                else:
+                    cur.execute(query)
+
+
+    # def execute_postgres_query(self, **kwargs):
+    #     query = kwargs['query']
+    #     params = kwargs['params']
+    #     with psycopg.connect(
+    #             **self.conn_info
+    #     ) as conn:
+    #         with conn.cursor() as cur:
+    #             cur.execute(query, params)
 
     def execute_postgres_query_with_result(self, **kwargs):
         query = kwargs['query']
