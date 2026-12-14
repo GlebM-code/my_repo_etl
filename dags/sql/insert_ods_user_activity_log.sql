@@ -1,10 +1,9 @@
-INSERT INTO ods.user_activity_log(id, uniq_id, date_time, customer_id, action_id, quantity)
-SELECT max(id),
+INSERT INTO ods.user_activity_log( uniq_id, date_time, action_id, customer_id, quantity)
+select
        uniq_id,
        max(date_time),
-       max(customer_id),
        max(action_id),
+       max(customer_id),
        max(quantity)
-FROM raw.user_activity_log ual
-WHERE date_time::date = '{{ ds }}'
-GROUP BY uniq_id;
+from raw.user_activity_log ual
+group by uniq_id;

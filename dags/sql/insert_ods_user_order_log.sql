@@ -1,6 +1,6 @@
-INSERT INTO ods.user_order_log(ID, uniq_id, date_time, city_id, city_name, customer_id, first_name, last_name, item_id,
-                               item_name, quantity, payment_amount)
-SELECT max(id),
+INSERT INTO ods.user_order_log( uniq_id, date_time, city_id, city_name, customer_id, first_name, last_name, item_id,
+                                item_name, quantity, payment_amount)
+select
        uniq_id,
        max(date_time),
        max(city_id),
@@ -12,6 +12,6 @@ SELECT max(id),
        max(item_name),
        max(quantity),
        max(payment_amount)
-FROM raw.user_order_log uol
-WHERE date_time::date = '{{ ds }}'
-GROUP BY uniq_id
+from raw.user_order_log uol
+group by uniq_id;
+

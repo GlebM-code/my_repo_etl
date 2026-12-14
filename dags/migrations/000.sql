@@ -1,9 +1,5 @@
-create schema raw;
-
-create schema stg;
-
-create schema ods;
-
-create schema cdm;
-
-create schema rep;
+CREATE SCHEMA IF NOT EXISTS raw;
+CREATE SCHEMA IF NOT EXISTS stg;
+CREATE SCHEMA IF NOT EXISTS ods;
+CREATE SCHEMA IF NOT EXISTS cdm;
+CREATE SCHEMA IF NOT EXISTS rep;
